@@ -94,8 +94,6 @@ export function buildMapHtml(dark: boolean, bottomInset = 0, barHeight = BAR_HEI
     .show-labels .label, .pin.selected .label { opacity: 1; transform: none; }
     .offline .label { color: var(--muted); }
     .self { width: 20px; height: 20px; border-radius: 50%; background: #d3171e; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 2px 8px rgba(0,0,0,.35); }
-    .place-pin { width: 30px; height: 40px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
-    .place-pin svg { display: block; width: 100%; height: 100%; }
     .self::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: #d3171e; opacity: .35; animation: halo 5s ease-out infinite; pointer-events: none; z-index: -1; will-change: transform, opacity; backface-visibility: hidden; }
 
     .maplibregl-popup-content { padding: 12px 14px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); font: 13px/1.4 system-ui, sans-serif; }
@@ -439,28 +437,6 @@ export function buildMapHtml(dark: boolean, bottomInset = 0, barHeight = BAR_HEI
       map.flyTo({ center: [d.position.longitude, d.position.latitude], zoom: Math.max(map.getZoom(), 15), padding: PADDING });
     }
 
-    // A place picked in the search: one red pin, the view flies there. A town or a country shows
-    // whole, a street or a shop up close.
-    var placeMarker = null;
-    function showPlace(lat, lon, bounds) {
-      if (!placeMarker) {
-        var el = document.createElement("div");
-        el.className = "place-pin";
-        el.innerHTML = '<svg viewBox="0 0 30 40"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 39 15 39s14-13.7 14-24.1C29 7.2 22.7 1 15 1z" fill="#d3171e" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>';
-        placeMarker = new maplibregl.Marker({ element: el, anchor: "bottom", pitchAlignment: "viewport", rotationAlignment: "viewport" }).setLngLat([lon, lat]).addTo(map);
-      } else {
-        placeMarker.setLngLat([lon, lat]);
-      }
-      if (bounds && bounds.length === 4) {
-        map.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]], { padding: PADDING, maxZoom: 16, duration: 900 });
-      } else {
-        map.flyTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 16), padding: PADDING });
-      }
-    }
-    function clearPlace() {
-      if (placeMarker) { placeMarker.remove(); placeMarker = null; }
-    }
-
     function lngLat(p) { return [p[1], p[0]]; }
     function routeData() {
       return {
@@ -623,8 +599,6 @@ export function buildMapHtml(dark: boolean, bottomInset = 0, barHeight = BAR_HEI
           fitRoute(route.active);
         }
         else if (data.type === "routeClear") clearRoute();
-        else if (data.type === "place") showPlace(data.latitude, data.longitude, data.bounds);
-        else if (data.type === "placeClear") clearPlace();
         else if (data.type === "map3d" && !!data.on !== threeD) set3d(!!data.on, true, !!data.instant);
         else if (data.type === "theme" && data.dark !== dark) {
           dark = data.dark;
