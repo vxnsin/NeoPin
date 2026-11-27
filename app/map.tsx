@@ -41,6 +41,7 @@ import HideSection from "@/components/HideSection";
 import MyDevicesSection from "@/components/MyDevicesSection";
 import DeveloperSection from "@/components/DeveloperSection";
 import FindSheet from "@/components/FindSheet";
+import PlaceSearch from "@/components/PlaceSearch";
 import RideSheet from "@/components/RideSheet";
 import { FIND_MESSAGES, reduceFind, type FindFix, type FindState } from "@/lib/find";
 import { startNearby, type NearbyReading, type NearbyState } from "@/lib/nearby";
@@ -1208,6 +1209,15 @@ export default function MapScreen() {
         >
           <Text style={[styles.map3dText, { color: map3d ? c.onSecondary : c.primary }]}>3D</Text>
         </Pressable>
+      )}
+
+      {/* The place search, top left across from the 3D switch. Open it lies over the switch. */}
+      {startGone && !tourOpen && (
+        <PlaceSearch
+          top={insets.top + 12 + (creds && showSetupBanner(creds.user, setupDismissed) ? 64 : 0)}
+          onPick={(place) => post({ type: "place", latitude: place.latitude, longitude: place.longitude, bounds: place.bounds })}
+          onClear={() => post({ type: "placeClear" })}
+        />
       )}
 
       {/* The device bar, like the one at the bottom of Apple's Find My. */}
