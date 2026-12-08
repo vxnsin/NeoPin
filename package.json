@@ -58,7 +58,7 @@
     "@react-native/jest-preset": "^0.88.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.3",
-    "dotenv": "^16.4.7",
+    "dotenv": "^18.0.10",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "react-test-renderer": "^19.3.1",
